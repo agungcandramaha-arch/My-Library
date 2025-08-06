@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Koleksi Literasi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Quicksand', sans-serif;
+      background-color: #0A1D37;
+      color: white;
+      padding: 20px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .left-button, .right-button {
+      flex: 1;
+    }
+
+    .center-title {
+      flex: 2;
+      text-align: center;
+    }
+
+    .left-button button,
+    .right-button button {
+      background-color: #F7C8E0;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-family: 'Quicksand', sans-serif;
+      font-weight: bold;
+      cursor: pointer;
+      color: #0A1D37;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin: 20px 0;
+    }
+
+    .toolbar input,
+    .toolbar select {
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      font-family: 'Quicksand', sans-serif;
+    }
+
+    h1 {
+      color: #FFD700;
+      margin: 0;
+      font-size: 28px;
+    }
+
+    .add-form {
+      background-color: #11294c;
+      padding: 15px;
+      border-radius: 12px;
+      border: 2px dashed #FFD700;
+      max-width: 400px;
+      margin: 0 auto 20px auto;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .book-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .book-card {
+      background-color: #11294c;
+      border: 2px solid #F7C8E0;
+      border-radius: 10px;
+      padding: 10px;
+      position: relative;
+    }
+
+    .book-card img {
+      width: 100%;
+      height: 250px;
+      object-fit: cover;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .status-label {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: bold;
+      border-radius: 12px;
+      color: white;
+    }
+
+    .read-label {
+      background-color: #00A86B;
+    }
+
+    .unread-label {
+      background-color: #FF3B3B;
+    }
+
+    .book-info {
+      margin-top: 8px;
+    }
+
+    .sinopsis {
+      display: none;
+      margin-top: 6px;
+      font-size: 13px;
+      font-style: italic;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+    }
+
+    .actions button {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 13px;
+      padding: 6px 10px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .edit-btn {
+      background-color: #FFD700;
+      color: #0A1D37;
+    }
+
+    .delete-btn {
+      background-color: #F7C8E0;
+      color: #0A1D37;
+    }
+
+    .toggle-btn {
+      font-size: 22px;
+      padding: 5px 12px;
+      background-color: #F7C8E0;
+      color: #0A1D37;
+      font-weight: bold;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.5);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="left-button">
+      <button onclick="window.location.href='wishlist_literasi.html'">Wishlist Literasi</button>
+    </div>
+    <div class="center-title">
+      <h1>Koleksi Literasi</h1>
+    </div>
+    <div class="right-button" style="text-align: right;">
+      <button onclick="window.location.href='index.html'">Logout</button>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <input type="text" id="search" placeholder="Cari judul atau penulis" oninput="renderBooks()" />
+    <select id="filterStatus" onchange="renderBooks()">
+      <option value="all">Semua</option>
+      <option value="read">Sudah Dibaca</option>
+      <option value="unread">Belum Dibaca</option>
+    </select>
+  </div>
+
+  <div class="add-form" id="addForm">
+    <input type="text" id="cover" placeholder="Link URL Cover" />
+    <input type="text" id="judul" placeholder="Judul Novel" />
+    <input type="text" id="penulis" placeholder="Nama Penulis" />
+    <textarea id="sinopsis" placeholder="Sinopsis" rows="3" style="font-family:'Quicksand'; padding: 10px; border-radius: 10px;"></textarea>
+    <select id="status">
+      <option value="read">Sudah dibaca</option>
+      <option value="unread">Belum dibaca</option>
+    </select>
+    <button class="edit-btn" onclick="addBook()">Simpan</button>
+  </div>
+
+  <div class="book-list" id="bookList"></div>
+
+  <button class="toggle-btn" onclick="toggleForm()">+</button>
+
+  <script>
+    let books = JSON.parse(localStorage.getItem("bookList")) || [];
+
+    function saveBooks() {
+      localStorage.setItem("bookList", JSON.stringify(books));
+    }
+
+    function toggleForm() {
+      const form = document.getElementById("addForm");
+      form.style.display = form.style.display === "flex" ? "none" : "flex";
+      form.style.flexDirection = "column";
+    }
+
+    function addBook() {
+      const cover = document.getElementById("cover").value;
+      const judul = document.getElementById("judul").value;
+      const penulis = document.getElementById("penulis").value;
+      const sinopsis = document.getElementById("sinopsis").value;
+      const status = document.getElementById("status").value;
+
+      if (!judul || !penulis || !cover) return alert("Isi semua data!");
+
+      books.push({ cover, judul, penulis, sinopsis, status });
+      saveBooks();
+      renderBooks();
+      document.getElementById("addForm").reset();
+      document.getElementById("addForm").style.display = "none";
+    }
+
+    function renderBooks() {
+      const list = document.getElementById("bookList");
+      const search = document.getElementById("search").value.toLowerCase();
+      const filter = document.getElementById("filterStatus").value;
+      list.innerHTML = "";
+
+      books.filter(book => {
+        const matchSearch = book.judul.toLowerCase().includes(search) || book.penulis.toLowerCase().includes(search);
+        const matchFilter = filter === "all" || book.status === filter;
+        return matchSearch && matchFilter;
+      }).forEach((book, index) => {
+        const card = document.createElement("div");
+        card.className = "book-card";
+
+        const labelClass = book.status === "read" ? "read-label" : "unread-label";
+        const labelText = book.status === "read" ? "Sudah Dibaca" : "Belum Dibaca";
+
+        card.innerHTML = `
+          <div class="status-label ${labelClass}">${labelText}</div>
+          <img src="${book.cover}" onclick="toggleSinopsis(this)" />
+          <div class="book-info">
+            <div><strong>${book.judul}</strong></div>
+            <div>${book.penulis}</div>
+            <div class="sinopsis">${book.sinopsis || ""}</div>
+            <div class="actions">
+              <button class="edit-btn" onclick="editBook(${index})">Edit</button>
+              <button class="delete-btn" onclick="deleteBook(${index})">Hapus</button>
+            </div>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function toggleSinopsis(img) {
+      const sinopsis = img.nextElementSibling.querySelector('.sinopsis');
+      sinopsis.style.display = sinopsis.style.display === "block" ? "none" : "block";
+    }
+
+    function deleteBook(index) {
+      if (confirm("Yakin ingin menghapus buku ini?")) {
+        books.splice(index, 1);
+        saveBooks();
+        renderBooks();
+      }
+    }
+
+    function editBook(index) {
+      const book = books[index];
+      document.getElementById("cover").value = book.cover;
+      document.getElementById("judul").value = book.judul;
+      document.getElementById("penulis").value = book.penulis;
+      document.getElementById("sinopsis").value = book.sinopsis;
+      document.getElementById("status").value = book.status;
+
+      books.splice(index, 1);
+      saveBooks();
+      renderBooks();
+      document.getElementById("addForm").style.display = "flex";
+    }
+
+    window.onload = function () {
+      renderBooks();
+    };
+  </script>
+
+</body>
+</html>
